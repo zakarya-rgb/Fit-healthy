@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>BMI Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      margin: 0;
+      padding: 0;
+      font-size: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh; /* يجعل الصفحة كلها قابلة للتمركز */
+      text-align: center;
+    }
+    .page {
+      display: none;
+      width: 90%;
+      max-width: 400px;
+      padding: 30px;
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .active {
+      display: block;
+    }
+    h1, h2 {
+      font-size: 26px;
+      margin-bottom: 20px;
+    }
+    input {
+      font-size: 24px;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      width: 80%;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 15px 40px;
+      margin: 15px 10px 0 10px;
+      font-size: 22px;
+      border: none;
+      border-radius: 12px;
+      background: #3498db;
+      color: white;
+      cursor: pointer;
+      display: inline-block;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    .buttons {
+      display: flex;
+      justify-content: center; /* توسيط الأزرار أفقياً */
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الصفحة 1 -->
+  <div id="page1" class="page active">
+    <h1>مرحبــا</h1>
+    <div class="buttons">
+      <button onclick="nextPage(2)">التالي</button>
+    </div>
+  </div>
+
+  <!-- الصفحة 2 -->
+  <div id="page2" class="page">
+    <h2>أدخل الطول (سم)</h2>
+    <input type="number" id="height" placeholder="مثال: 170"><br>
+    <h2>أدخل الوزن (كغ)</h2>
+    <input type="number" id="weight" placeholder="مثال: 65"><br>
+    <div class="buttons">
+      <button onclick="prevPage(1)">رجوع</button>
+      <button onclick="nextPage(3)">التالي</button>
+    </div>
+  </div>
+
+  <!-- الصفحة 3 -->
+  <div id="page3" class="page">
+    <h2>انتظر...</h2>
+  </div>
+
+  <!-- الصفحة 4 (النتيجة) -->
+  <div id="page4" class="page">
+    <h2 id="result"></h2>
+    <p id="advice"></p>
+    <div class="buttons">
+      <button onclick="prevPage(2)">إعادة إدخال البيانات</button>
+    </div>
+  </div>
+
+  <script>
+    function nextPage(page) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page" + page).classList.add("active");
+
+      if (page === 3) {
+        setTimeout(calculateBMI, 1500);
+      }
+    }
+
+    function prevPage(page) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page" + page).classList.add("active");
+    }
+
+    function calculateBMI() {
+      let height = parseFloat(document.getElementById("height").value);
+      let weight = parseFloat(document.getElementById("weight").value);
+
+      if (!height || !weight) {
+        alert("من فضلك أدخل الطول والوزن!");
+        prevPage(2);
+        return;
+      }
+
+      let heightInMeters = height / 100;
+      let bmi = weight / (heightInMeters * heightInMeters);
+
+      let minWeight = 18.5 * (heightInMeters * heightInMeters);
+      let maxWeight = 24.9 * (heightInMeters * heightInMeters);
+
+      let resultText = `مؤشر كتلة الجسم (BMI): ${bmi.toFixed(1)}`;
+      let adviceText = "";
+
+      if (bmi < 18.5) {
+        let needGain = (minWeight - weight).toFixed(1);
+        adviceText = `وزنك أقل من الطبيعي. يجب أن تزيد حوالي ${needGain} كغ.`;
+      } else if (bmi > 24.9) {
+        let needLose = (weight - maxWeight).toFixed(1);
+        adviceText = `وزنك أعلى من الطبيعي. يجب أن تخسر حوالي ${needLose} كغ.`;
+      } else {
+        adviceText = "وزنك طبيعي. استمر على هذا الشكل!";
+      }
+
+      document.getElementById("result").innerText = resultText;
+      document.getElementById("advice").innerText = adviceText;
+
+      nextPage(4);
+    }
+  </script>
+
+</body>
+</html>
